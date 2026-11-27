@@ -1,0 +1,68 @@
+:root {
+  font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  color: #14241f;
+  background: #f7f9f8;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  --ink: #14241f;
+  --muted: #54655d;
+  --surface: #fff;
+  --canvas: #f7f9f8;
+  --border: #dfe7e2;
+  --primary: #08734f;
+  --primary-hover: #06573d;
+  --accent: #17ae7d;
+  --navy: #101b2c;
+  --chart-line: #0a9166;
+  --chart-grid: #dce7e1;
+  --chart-text: #53675d;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+body { margin: 0; min-width: 320px; }
+h1, h2, h3, p { margin: 0; }
+a { color: inherit; text-decoration: none; }
+button, input, textarea, select { font: inherit; }
+button, select { cursor: pointer; }
+button:disabled { cursor: wait; opacity: .6; }
+:focus-visible { outline: 3px solid #25ae82; outline-offset: 4px; }
+svg { flex-shrink: 0; vertical-align: middle; }
+.sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+.brand { display: inline-flex; align-items: center; gap: 9px; font-size: 22px; font-weight: 800; letter-spacing: -.055em; width: fit-content; }
+.brand-icon { display: inline-grid; place-items: center; width: 34px; height: 34px; border-radius: 8px; color: white; background: var(--primary); }
+.brand-accent { color: var(--primary); }
+.button { display: inline-flex; align-items: center; justify-content: center; gap: 9px; min-height: 46px; padding: 0 17px; border: 1px solid transparent; border-radius: 8px; font-size: .9rem; font-weight: 680; white-space: nowrap; transition: background .15s, border-color .15s; }
+.button-primary { color: #fff; background: var(--primary); box-shadow: 0 2px 3px #123c2920; }
+.button-primary:hover { background: var(--primary-hover); }
+.button-secondary { background: var(--surface); border-color: #cddbd3; color: var(--ink); }
+.button-secondary:hover { background: #eef5f0; border-color: #9bb9a9; }
+.button-small { min-height: 36px; padding: 0 12px; font-size: .8rem; }
+.button-danger { color: white; background: #ad2525; }
+.button-danger:hover { background: #8a1d1d; }
+.back-link { display: inline-flex; align-items: center; gap: 7px; width: fit-content; font-size: .86rem; color: var(--primary); font-weight: 675; }
+.back-link:hover { text-decoration: underline; }
+.simple-page { display: grid; gap: 18px; width: min(680px, 100% - 40px); margin: 56px auto; }
+.simple-page h1 { margin-top: 25px; font-size: 2.35rem; letter-spacing: -.045em; }
+.simple-page h2 { font-size: 1.15rem; }
+.simple-page p { color: var(--muted); line-height: 1.6; }
+.simple-page .button { justify-self: start; }
+
+.auth-page { display: grid; justify-items: center; align-content: start; gap: 24px; min-height: 100svh; padding: 54px 20px 32px; background: radial-gradient(ellipse at top, #e5f1e9, transparent 60%), var(--canvas); }
+.auth-card { width: min(100%, 430px); padding: 28px; border: 1px solid var(--border); border-radius: 14px; background: var(--surface); box-shadow: 0 8px 24px #0e32290c; }
+.auth-card h1 { font-size: 1.9rem; letter-spacing: -.04em; }
+.auth-card p { margin-top: 7px; font-size: .9rem; line-height: 1.5; color: var(--muted); }
+.auth-card form { display: grid; gap: 15px; margin: 24px 0 19px; }
+.auth-card a { font-weight: 650; color: var(--primary); }
+.auth-card a:hover { text-decoration: underline; }
+form label { display: grid; gap: 6px; font-size: .86rem; font-weight: 650; }
+form label small { color: var(--muted); font-weight: 450; }
+form input, form textarea, form select { width: 100%; min-height: 41px; padding: 8px 11px; border: 1px solid #cddbd3; border-radius: 7px; color: var(--ink); background: var(--surface); }
+form textarea { resize: vertical; }
+.form-error { padding: 9px 11px; border-radius: 7px; background: #fef1ef; color: #9b2424 !important; font-size: .85rem; }
+.form-success { padding: 9px 11px; border-radius: 7px; background: #e7f7ed; color: #14623f; font-size: .85rem; }
+
+@media (prefers-reduced-motion: no-preference) {
+  html { scroll-behavior: smooth; }
+}

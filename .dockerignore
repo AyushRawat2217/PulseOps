@@ -1,0 +1,12 @@
+.git/
+.agents/
+.codex/
+.aws/
+.local/
+.npm-cache/
+**/node_modules/
+**/dist/
+**/coverage/
+**/.env
+**/.env.*
+docs/

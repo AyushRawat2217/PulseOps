@@ -1,0 +1,128 @@
+name: pulseops-production
+
+x-runtime-environment: &runtime-environment
+  NODE_ENV: production
+  CLIENT_URL: "https://${PULSEOPS_DOMAIN:?Set PULSEOPS_DOMAIN in .env.production}"
+  DATABASE_URL: "postgres://pulseops:${PULSEOPS_POSTGRES_PASSWORD:?Set PULSEOPS_POSTGRES_PASSWORD in .env.production}@postgres:5432/pulseops"
+  REDIS_URL: "redis://:${PULSEOPS_REDIS_PASSWORD:?Set PULSEOPS_REDIS_PASSWORD in .env.production}@redis:6379/0"
+  JWT_SECRET: "${JWT_SECRET:?Set JWT_SECRET in .env.production}"
+  MONITOR_ALLOWED_ORIGINS: "${MONITOR_ALLOWED_ORIGINS:-}"
+  MAX_MONITORS_PER_USER: "${MAX_MONITORS_PER_USER:-20}"
+  WORKER_CONCURRENCY: "${WORKER_CONCURRENCY:-5}"
+  CHECK_RESULT_RETENTION_DAYS: "${CHECK_RESULT_RETENTION_DAYS:-30}"
+
+x-app-service: &app-service
+  image: pulseops:production
+  restart: unless-stopped
+  depends_on:
+    migrate:
+      condition: service_completed_successfully
+    redis:
+      condition: service_healthy
+
+services:
+  proxy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    environment:
+      PULSEOPS_DOMAIN: "${PULSEOPS_DOMAIN:?Set PULSEOPS_DOMAIN in .env.production}"
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      api:
+        condition: service_healthy
+    networks: [edge, ingress]
+
+  api:
+    <<: *app-service
+    build: .
+    environment:
+      <<: *runtime-environment
+      PORT: "3000"
+      TRUST_PROXY_HOPS: "1"
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/api/v1/ready').then(r => { if (!r.ok) process.exitCode = 1 }).catch(() => { process.exitCode = 1 })"]
+      interval: 10s
+      timeout: 4s
+      retries: 6
+    networks: [ingress, data]
+
+  scheduler:
+    <<: *app-service
+    command: ["node", "server/src/schedulers/monitor.scheduler.js"]
+    environment: *runtime-environment
+    networks: [data]
+
+  worker:
+    <<: *app-service
+    command: ["node", "server/src/workers/worker.js"]
+    environment:
+      <<: *runtime-environment
+      SMTP_HOST: "${SMTP_HOST:-}"
+      SMTP_PORT: "${SMTP_PORT:-587}"
+      SMTP_USER: "${SMTP_USER:-}"
+      SMTP_PASSWORD: "${SMTP_PASSWORD:-}"
+      SMTP_FROM: "${SMTP_FROM:-}"
+      SMTP_APPROVED_RECIPIENTS: "${SMTP_APPROVED_RECIPIENTS:-}"
+    stop_grace_period: 45s
+    networks: [data, outbound]
+
+  migrate:
+    image: pulseops:production
+    command: ["node", "server/database/migrate.js"]
+    environment:
+      DATABASE_URL: "postgres://pulseops:${PULSEOPS_POSTGRES_PASSWORD:?Set PULSEOPS_POSTGRES_PASSWORD in .env.production}@postgres:5432/pulseops"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks: [data]
+
+  postgres:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: pulseops
+      POSTGRES_USER: pulseops
+      POSTGRES_PASSWORD: "${PULSEOPS_POSTGRES_PASSWORD:?Set PULSEOPS_POSTGRES_PASSWORD in .env.production}"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U pulseops -d pulseops"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+    networks: [data]
+
+  redis:
+    image: redis:7.4-alpine
+    restart: unless-stopped
+    environment:
+      REDIS_PASSWORD: "${PULSEOPS_REDIS_PASSWORD:?Set PULSEOPS_REDIS_PASSWORD in .env.production}"
+    command: ["sh", "-ec", "exec redis-server --appendonly yes --maxmemory-policy noeviction --requirepass \"$$REDIS_PASSWORD\""]
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD-SHELL", "REDISCLI_AUTH=\"$$REDIS_PASSWORD\" redis-cli ping | grep -qx PONG"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+    networks: [data]
+
+networks:
+  edge:
+  ingress:
+    internal: true
+  data:
+    internal: true
+  outbound:
+
+volumes:
+  postgres_data:
+  redis_data:
+  caddy_data:
+  caddy_config:

@@ -1,0 +1,924 @@
+{
+  "info": {
+    "name": "PulseOps API",
+    "description": "Set account variables and choose an authorized endpoint. Run Get CSRF token first and keep the default cookie jar enabled. Run examples selectively in a local workspace.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "apiBase",
+      "value": "http://localhost:5173/api/v1",
+      "type": "string"
+    },
+    {
+      "key": "clientOrigin",
+      "value": "http://localhost:5173",
+      "type": "string"
+    },
+    {
+      "key": "endpointUrl",
+      "value": "https://example.com/health",
+      "type": "string"
+    },
+    {
+      "key": "statusSlug",
+      "value": "local-service-status",
+      "type": "string"
+    },
+    {
+      "key": "csrfToken",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "accountEmail",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "accountPassword",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "newPassword",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "monitorId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "incidentId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "pageId",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "Authentication",
+      "item": [
+        {
+          "name": "Get CSRF token",
+          "request": {
+            "method": "GET",
+            "url": "{{apiBase}}/auth/csrf",
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code < 300) pm.collectionVariables.set('csrfToken', pm.response.json().data.token);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Register",
+          "request": {
+            "method": "POST",
+            "url": "{{apiBase}}/auth/register",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "{{clientOrigin}}",
+                "type": "text"
+              },
+              {
+                "key": "X-CSRF-Token",
+                "value": "{{csrfToken}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Local developer\",\n  \"email\": \"{{accountEmail}}\",\n  \"password\": \"{{accountPassword}}\",\n  \"confirmPassword\": \"{{accountPassword}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Login",
+          "request": {
+            "method": "POST",
+            "url": "{{apiBase}}/auth/login",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "{{clientOrigin}}",
+                "type": "text"
+              },
+              {
+                "key": "X-CSRF-Token",
+                "value": "{{csrfToken}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{accountEmail}}\",\n  \"password\": \"{{accountPassword}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Get session",
+          "request": {
+            "method": "GET",
+            "url": "{{apiBase}}/auth/me",
+            "header": []
+          }
+        },
+        {
+          "name": "Update profile",
+          "request": {
+            "method": "PATCH",
+            "url": "{{apiBase}}/auth/profile",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "{{clientOrigin}}",
+                "type": "text"
+              },
+              {
+                "key": "X-CSRF-Token",
+                "value": "{{csrfToken}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Development operator\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Change password",
+          "request": {
+            "method": "PATCH",
+            "url": "{{apiBase}}/auth/password",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "{{clientOrigin}}",
+                "type": "text"
+              },
+              {
+                "key": "X-CSRF-Token",
+                "value": "{{csrfToken}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"currentPassword\": \"{{accountPassword}}\",\n  \"password\": \"{{newPassword}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Logout",
+          "request": {
+            "method": "POST",
+            "url": "{{apiBase}}/auth/logout",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "{{clientOrigin}}",
+                "type": "text"
+              },
+              {
+                "key": "X-CSRF-Token",
+                "value": "{{csrfToken}}",
+                "type": "text"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Monitors",
+      "item": [
+        {
+          "name": "Create monitor",
+          "request": {
+            "method": "POST",
+            "url": "{{apiBase}}/monitors",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "{{clientOrigin}}",
+                "type": "text"
+              },
+              {
+                "key": "X-CSRF-Token",
+                "value": "{{csrfToken}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"API gateway\",\n  \"url\": \"{{endpointUrl}}\",\n  \"intervalSeconds\": 60\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code < 300) pm.collectionVariables.set('monitorId', pm.response.json().data.monitor.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "List monitors",
+          "request": {
+            "method": "GET",
+            "url": "{{apiBase}}/monitors?page=1&limit=20&sort=newest",
+            "header": []
+          }
+        },
+        {
+          "name": "Get monitor",
+          "request": {
+            "method": "GET",
+            "url": "{{apiBase}}/monitors/{{monitorId}}",
+            "header": []
+          }
+        },
+        {
+          "name": "Edit monitor",
+          "request": {
+            "method": "PATCH",
+            "url": "{{apiBase}}/monitors/{{monitorId}}",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "{{clientOrigin}}",
+                "type": "text"
+              },
+              {
+                "key": "X-CSRF-Token",
+                "value": "{{csrfToken}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Gateway health\",\n  \"latencyThresholdMs\": 500\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Pause monitor",
+          "request": {
+            "method": "POST",
+            "url": "{{apiBase}}/monitors/{{monitorId}}/pause",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "{{clientOrigin}}",
+                "type": "text"
+              },
+              {
+                "key": "X-CSRF-Token",
+                "value": "{{csrfToken}}",
+                "type": "text"
+              }
+            ]
+          }
+        },
+        {
+          "name": "Resume monitor",
+          "request": {
+            "method": "POST",
+            "url": "{{apiBase}}/monitors/{{monitorId}}/resume",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "{{clientOrigin}}",
+                "type": "text"
+              },
+              {
+                "key": "X-CSRF-Token",
+                "value": "{{csrfToken}}",
+                "type": "text"
+              }
+            ]
+          }
+        },
+        {
+          "name": "Request manual check",
+          "request": {
+            "method": "POST",
+            "url": "{{apiBase}}/monitors/{{monitorId}}/check",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "{{clientOrigin}}",
+                "type": "text"
+              },
+              {
+                "key": "X-CSRF-Token",
+                "value": "{{csrfToken}}",
+                "type": "text"
+              }
+            ]
+          }
+        },
+        {
+          "name": "Check history",
+          "request": {
+            "method": "GET",
+            "url": "{{apiBase}}/monitors/{{monitorId}}/checks?range=24h",
+            "header": []
+          }
+        },
+        {
+          "name": "Monitor analytics",
+          "request": {
+            "method": "GET",
+            "url": "{{apiBase}}/monitors/{{monitorId}}/analytics?range=24h",
+            "header": []
+          }
+        },
+        {
+          "name": "Monitor incidents",
+          "request": {
+            "method": "GET",
+            "url": "{{apiBase}}/monitors/{{monitorId}}/incidents",
+            "header": []
+          }
+        },
+        {
+          "name": "Archive monitor",
+          "request": {
+            "method": "DELETE",
+            "url": "{{apiBase}}/monitors/{{monitorId}}",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "{{clientOrigin}}",
+                "type": "text"
+              },
+              {
+                "key": "X-CSRF-Token",
+                "value": "{{csrfToken}}",
+                "type": "text"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Incidents and analytics",
+      "item": [
+        {
+          "name": "List incidents",
+          "request": {
+            "method": "GET",
+            "url": "{{apiBase}}/incidents",
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const item = pm.response.json().data?.incidents?.[0]; if (item) pm.collectionVariables.set('incidentId', item.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Incident details",
+          "request": {
+            "method": "GET",
+            "url": "{{apiBase}}/incidents/{{incidentId}}",
+            "header": []
+          }
+        },
+        {
+          "name": "Acknowledge incident",
+          "request": {
+            "method": "POST",
+            "url": "{{apiBase}}/incidents/{{incidentId}}/acknowledge",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "{{clientOrigin}}",
+                "type": "text"
+              },
+              {
+                "key": "X-CSRF-Token",
+                "value": "{{csrfToken}}",
+                "type": "text"
+              }
+            ]
+          }
+        },
+        {
+          "name": "Add an internal note",
+          "request": {
+            "method": "POST",
+            "url": "{{apiBase}}/incidents/{{incidentId}}/notes",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "{{clientOrigin}}",
+                "type": "text"
+              },
+              {
+                "key": "X-CSRF-Token",
+                "value": "{{csrfToken}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"message\": \"Checking the upstream service.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Dashboard summary",
+          "request": {
+            "method": "GET",
+            "url": "{{apiBase}}/dashboard/summary?range=24h",
+            "header": []
+          }
+        },
+        {
+          "name": "Dashboard activity",
+          "request": {
+            "method": "GET",
+            "url": "{{apiBase}}/dashboard/activity",
+            "header": []
+          }
+        },
+        {
+          "name": "Analytics overview",
+          "request": {
+            "method": "GET",
+            "url": "{{apiBase}}/analytics/overview?range=7d",
+            "header": []
+          }
+        }
+      ]
+    },
+    {
+      "name": "Notifications",
+      "item": [
+        {
+          "name": "Notification history",
+          "request": {
+            "method": "GET",
+            "url": "{{apiBase}}/notifications",
+            "header": []
+          }
+        },
+        {
+          "name": "Get preferences",
+          "request": {
+            "method": "GET",
+            "url": "{{apiBase}}/notifications/preferences",
+            "header": []
+          }
+        },
+        {
+          "name": "Update preferences",
+          "request": {
+            "method": "PATCH",
+            "url": "{{apiBase}}/notifications/preferences",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "{{clientOrigin}}",
+                "type": "text"
+              },
+              {
+                "key": "X-CSRF-Token",
+                "value": "{{csrfToken}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"outageAlertsEnabled\": true,\n  \"recoveryAlertsEnabled\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Queue a test email",
+          "request": {
+            "method": "POST",
+            "url": "{{apiBase}}/notifications/test",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "{{clientOrigin}}",
+                "type": "text"
+              },
+              {
+                "key": "X-CSRF-Token",
+                "value": "{{csrfToken}}",
+                "type": "text"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Status pages",
+      "item": [
+        {
+          "name": "Create draft",
+          "request": {
+            "method": "POST",
+            "url": "{{apiBase}}/status-pages",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "{{clientOrigin}}",
+                "type": "text"
+              },
+              {
+                "key": "X-CSRF-Token",
+                "value": "{{csrfToken}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Service status\",\n  \"slug\": \"{{statusSlug}}\",\n  \"components\": [\n    {\n      \"monitorId\": \"{{monitorId}}\",\n      \"publicName\": \"Public API\"\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code < 300) pm.collectionVariables.set('pageId', pm.response.json().data.page.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "List status pages",
+          "request": {
+            "method": "GET",
+            "url": "{{apiBase}}/status-pages",
+            "header": []
+          }
+        },
+        {
+          "name": "Get status page",
+          "request": {
+            "method": "GET",
+            "url": "{{apiBase}}/status-pages/{{pageId}}",
+            "header": []
+          }
+        },
+        {
+          "name": "Publish status page",
+          "request": {
+            "method": "PATCH",
+            "url": "{{apiBase}}/status-pages/{{pageId}}",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "{{clientOrigin}}",
+                "type": "text"
+              },
+              {
+                "key": "X-CSRF-Token",
+                "value": "{{csrfToken}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"published\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Get public status",
+          "request": {
+            "method": "GET",
+            "url": "{{apiBase}}/public/status/{{statusSlug}}",
+            "header": []
+          }
+        },
+        {
+          "name": "Unpublish status page",
+          "request": {
+            "method": "PATCH",
+            "url": "{{apiBase}}/status-pages/{{pageId}}",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "{{clientOrigin}}",
+                "type": "text"
+              },
+              {
+                "key": "X-CSRF-Token",
+                "value": "{{csrfToken}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"published\": false\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Delete status page",
+          "request": {
+            "method": "DELETE",
+            "url": "{{apiBase}}/status-pages/{{pageId}}",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "{{clientOrigin}}",
+                "type": "text"
+              },
+              {
+                "key": "X-CSRF-Token",
+                "value": "{{csrfToken}}",
+                "type": "text"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Development playground",
+      "item": [
+        {
+          "name": "Create simulated monitor",
+          "request": {
+            "method": "POST",
+            "url": "{{apiBase}}/playground",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "{{clientOrigin}}",
+                "type": "text"
+              },
+              {
+                "key": "X-CSRF-Token",
+                "value": "{{csrfToken}}",
+                "type": "text"
+              }
+            ]
+          }
+        },
+        {
+          "name": "Read simulated results",
+          "request": {
+            "method": "GET",
+            "url": "{{apiBase}}/playground",
+            "header": []
+          }
+        },
+        {
+          "name": "Simulate an HTTP 503 outage",
+          "request": {
+            "method": "PATCH",
+            "url": "{{apiBase}}/playground",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "{{clientOrigin}}",
+                "type": "text"
+              },
+              {
+                "key": "X-CSRF-Token",
+                "value": "{{csrfToken}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"scenario\": \"HTTP_503\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Request a simulated check",
+          "request": {
+            "method": "POST",
+            "url": "{{apiBase}}/playground/check",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "{{clientOrigin}}",
+                "type": "text"
+              },
+              {
+                "key": "X-CSRF-Token",
+                "value": "{{csrfToken}}",
+                "type": "text"
+              }
+            ]
+          }
+        },
+        {
+          "name": "Simulate service recovery",
+          "request": {
+            "method": "PATCH",
+            "url": "{{apiBase}}/playground",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "{{clientOrigin}}",
+                "type": "text"
+              },
+              {
+                "key": "X-CSRF-Token",
+                "value": "{{csrfToken}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"scenario\": \"RECOVERED\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Health",
+      "item": [
+        {
+          "name": "Liveness",
+          "request": {
+            "method": "GET",
+            "url": "{{apiBase}}/health",
+            "header": []
+          }
+        },
+        {
+          "name": "Readiness",
+          "request": {
+            "method": "GET",
+            "url": "{{apiBase}}/ready",
+            "header": []
+          }
+        }
+      ]
+    }
+  ]
+}
