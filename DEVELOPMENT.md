@@ -46,3 +46,7 @@ The running preview is at http://localhost:5173 and the API is at http://127.0.0
 The production Compose stack and Caddy configuration passed syntax and network-layout validation. A local HTTPS smoke test confirmed that Caddy serves the built client, forwards authenticated WebSockets, and preserves secure session cookies. The full suite passed 37 tests after adding regression coverage for per-client rate limiting behind a trusted proxy. Setup is documented in [the deployment guide](docs/DEPLOYMENT.md).
 
 Choose a hosting target, then verify the container build, public certificate, approved monitor checks, and email delivery on that target. Single-region coverage and SMTP delivery semantics are described in README.md.
+
+## Render deployment
+
+Added the root `render.yaml` for the web service, scheduler, worker, private PostgreSQL, and private Key Value. Render's public schema, ESLint, and the production URL fallback check passed. Hosted provisioning and smoke tests are pending Blueprint approval in Render.

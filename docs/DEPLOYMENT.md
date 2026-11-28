@@ -39,3 +39,9 @@ Run migrations before enabling the app roles. Set the API health check to `/api/
 ## Verify the deployed app
 
 Open the HTTPS homepage and `/demo`, and check both `/api/v1/health` and `/api/v1/ready`. Register on the deployed origin, create a monitor for an approved endpoint, and confirm that a scheduled observation appears. Trigger a test alert to your approved account email and check delivery history. Use the browser network panel to verify the Socket.IO connection on the same origin.
+
+## Render Blueprint
+
+In Render, create or retry a Blueprint for the GitHub repository. Choose `main` and leave the path as `render.yaml`. Review the estimated charges before applying. The Blueprint selects paid instances for the web service, scheduler, worker, PostgreSQL, and Key Value in Oregon. [Render Blueprint reference](https://render.com/docs/blueprint-spec)
+
+After the web service is healthy, add `MONITOR_ALLOWED_ORIGINS` to the `pulseops-runtime` environment group. Use comma-separated origins you own or are authorized to monitor. The production allowlist starts empty. To enable email, configure `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, `SMTP_FROM`, and `SMTP_APPROVED_RECIPIENTS` on `pulseops-worker`. [Render SMTP rules](https://render.com/articles/can-i-send-email-over-smtp-from-render)

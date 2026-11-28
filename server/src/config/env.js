@@ -15,7 +15,7 @@ export function loadConfig(env = process.env) {
   if (env.JWT_SECRET?.length < 32 || !env.JWT_SECRET) throw new Error('Set JWT_SECRET to a unique random secret of at least 32 characters.')
   if (!env.DATABASE_URL) throw new Error('Set DATABASE_URL in server/.env.')
   const production = env.NODE_ENV === 'production'
-  const clientOrigin = new URL(env.CLIENT_URL || 'http://localhost:5173').origin
+  const clientOrigin = new URL(env.CLIENT_URL || env.RENDER_EXTERNAL_URL || 'http://localhost:5173').origin
   if (production && !clientOrigin.startsWith('https://')) throw new Error('CLIENT_URL must use HTTPS in production.')
 
   const allowed = env.MONITOR_ALLOWED_ORIGINS?.split(',').map((value) => value.trim()).filter(Boolean)
