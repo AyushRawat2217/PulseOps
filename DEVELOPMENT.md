@@ -50,3 +50,5 @@ Choose a hosting target, then verify the container build, public certificate, ap
 ## Render deployment
 
 Added the root `render.yaml` for the web service, scheduler, worker, private PostgreSQL, and private Key Value. Render's public schema, ESLint, and the production URL fallback check passed. Hosted provisioning and smoke tests are pending Blueprint approval in Render.
+
+The default Render Blueprint now defines one free Static Site for the read-only demo. The paid full-stack configuration is available separately in `render.production.yaml`. Both files passed Render schema validation and the Vite build passed. Hosted provisioning remains pending.
