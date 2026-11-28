@@ -2,6 +2,8 @@
 
 PulseOps is a single-region HTTP uptime and incident management platform. It helps developers detect downtime before customers report it and reconstruct what happened using recorded checks, alerts, and incident timelines.
 
+[Live demo](https://pulseops-demo.onrender.com/) · [Read-only dashboard](https://pulseops-demo.onrender.com/demo)
+
 ## Features
 
 - HTTP and HTTPS monitors with configurable intervals, timeouts, expected statuses, and failure and recovery thresholds.
